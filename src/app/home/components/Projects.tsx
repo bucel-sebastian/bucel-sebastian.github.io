@@ -77,6 +77,7 @@ const MONO_FONT = "var(--font-geist-mono), ui-monospace, SFMono-Regular, monospa
 export function Projects() {
   const prefersReduced = usePrefersReducedMotion();
   const [active, setActive] = useState<string>(ALL_WORK);
+  const tablistRef = useRef<HTMLDivElement | null>(null);
   const tabRefs = useRef<Array<HTMLButtonElement | null>>([]);
 
   const activeIndex = Math.max(0, TABS.indexOf(active));
@@ -84,8 +85,19 @@ export function Projects() {
   /* Sliding tab indicator, measured from the active button and moved with a
      CSS transition. (Motion's layoutId span shared the static-export
      initial-style failure: it snapped instead of gliding.) Measured in an
-     effect after mount/resize/font-load; first placement mounts already at
-     the right spot, subsequent tab changes glide. */
+     effect after mount; first placement mounts already at the right spot,
+     subsequent tab changes glide.
+
+     Observed with a ResizeObserver on the tablist and every tab button —
+     not a window resize listener: a font swap, a viewport/orientation or
+     scrollbar-width change, or tab text wrapping inside a button can all
+     resize a button, or move the active one (a sibling grew or wrapped to
+     the next line) without resizing it, none of which reliably fires
+     `resize`. Re-measuring whenever any of those boxes changes keeps the
+     highlight matched to the active button instead of stuck at a stale,
+     too-small size (the mobile failure: a wrapped two-line label). The
+     no-op guard in `measure` keeps the observer's initial callback and
+     unchanged notifications from re-rendering (or looping). */
   const [indicator, setIndicator] = useState<{
     x: number;
     y: number;
@@ -97,17 +109,30 @@ export function Projects() {
     const measure = () => {
       const el = tabRefs.current[activeIndex];
       if (!el) return;
-      setIndicator({
+      const next = {
         x: el.offsetLeft,
         y: el.offsetTop,
         width: el.offsetWidth,
         height: el.offsetHeight,
-      });
+      };
+      setIndicator((prev) =>
+        prev &&
+        prev.x === next.x &&
+        prev.y === next.y &&
+        prev.width === next.width &&
+        prev.height === next.height
+          ? prev
+          : next,
+      );
     };
     measure();
-    document.fonts?.ready.then(measure).catch(() => {});
-    window.addEventListener("resize", measure);
-    return () => window.removeEventListener("resize", measure);
+
+    const observer = new ResizeObserver(measure);
+    if (tablistRef.current) observer.observe(tablistRef.current);
+    for (const el of tabRefs.current) {
+      if (el) observer.observe(el);
+    }
+    return () => observer.disconnect();
   }, [activeIndex]);
 
   const visible =
@@ -257,6 +282,7 @@ export function Projects() {
       />
 
       <div
+        ref={tablistRef}
         role="tablist"
         aria-label="Filter projects"
         className="relative flex flex-wrap items-center gap-3 pt-4"
