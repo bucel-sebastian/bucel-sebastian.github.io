@@ -1,10 +1,5 @@
-"use client";
-
-import { motion } from "motion/react";
 import type { ReactNode } from "react";
-import { PillButton, usePrefersReducedMotion } from "../../components/ui/primitives";
-
-const EASE: [number, number, number, number] = [0.16, 1, 0.3, 1];
+import { PillButton } from "../../components/ui/primitives";
 
 /* --------------------------------------------------------------- icons ---- */
 
@@ -42,52 +37,30 @@ const CV_URL = `${process.env.NEXT_PUBLIC_BASE_PATH ?? ""}/Ion-Sebastian_Bucel_C
 /**
  * First screen: two-line headline (second line gradient), short
  * subtitle, three calls to action and an "explore" scroll cue.
- * Entrance is a staggered timeline; reduced motion renders everything in place.
+ * Entrance is a staggered CSS keyframe timeline (home.css, gated behind
+ * `@media (scripting: enabled)` so content is never hidden without JS);
+ * reduced motion disables the keyframes there. CSS — not Motion `initial` —
+ * because Motion's initial values don't reach the DOM reliably in the
+ * production static export (first paint already reads final state).
  */
 export function Hero() {
-  const prefersReduced = usePrefersReducedMotion();
-
   return (
     <section id="home-hero" className="hs-hero" aria-labelledby="home-hero-title">
       <div className="hs-container hs-hero__inner">
         <h1 className="h-display hs-hero__title" id="home-hero-title">
           <span className="hs-line-mask">
-            <motion.span
-              className="hs-line"
-              initial={prefersReduced ? false : { y: "120%" }}
-              animate={{ y: 0 }}
-              transition={{ duration: 0.9, delay: 0.22, ease: EASE }}
-            >
-              Full-stack developer{" "}
-            </motion.span>
+            <span className="hs-line">Full-stack developer </span>
           </span>
           <span className="hs-line-mask">
-            <motion.span
-              className="hs-line gradient-text"
-              initial={prefersReduced ? false : { y: "120%" }}
-              animate={{ y: 0 }}
-              transition={{ duration: 0.9, delay: 0.36, ease: EASE }}
-            >
-              building for scale.
-            </motion.span>
+            <span className="hs-line gradient-text">building for scale.</span>
           </span>
         </h1>
 
-        <motion.p
-          className="hs-hero__sub"
-          initial={prefersReduced ? false : { opacity: 0.001, y: 18 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.7, delay: 0.5, ease: EASE }}
-        >
+        <p className="hs-hero__sub">
           5+ years building SaaS platforms, REST APIs and scalable web applications — backend-leaning, with Laravel, Node.js, TypeScript, Next.js and React.
-        </motion.p>
+        </p>
 
-        <motion.div
-          className="hs-hero__actions"
-          initial={prefersReduced ? false : { opacity: 0.001, y: 18 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.7, delay: 0.62, ease: EASE }}
-        >
+        <div className="hs-hero__actions">
           <PillButton variant="primary" href="#projects" trailingIcon={<ArrowUpRightIcon />}>
             View Projects
           </PillButton>
@@ -97,17 +70,11 @@ export function Hero() {
           <PillButton variant="ghost" href="mailto:bucel.ionsebastian@gmail.com">
             Email me
           </PillButton>
-        </motion.div>
+        </div>
 
-        <motion.a
-          className="hs-hero__cue"
-          href="#projects"
-          initial={prefersReduced ? false : { opacity: 0.001 }}
-          animate={{ opacity: 1 }}
-          transition={{ duration: 0.8, delay: 0.8, ease: EASE }}
-        >
+        <a className="hs-hero__cue" href="#projects">
           <span>Explore the work</span>
-        </motion.a>
+        </a>
       </div>
     </section>
   );

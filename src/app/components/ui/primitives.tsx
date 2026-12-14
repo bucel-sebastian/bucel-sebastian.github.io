@@ -6,7 +6,7 @@
    build can reuse the same visual language (tokens live in ../home.css).
    ========================================================================== */
 
-import { motion, useInView } from "motion/react";
+import { useInView } from "motion/react";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import type { CSSProperties, ReactNode } from "react";
 
@@ -290,6 +290,15 @@ export interface RevealProps {
  * Fade + rise while entering the viewport (ease-out-expo). Falls back to an
  * instantly visible wrapper when the user prefers reduced motion.
  *
+ * Mechanics are deliberately NOT Motion's `whileInView`: in the production
+ * static export its `initial` styles never reach the DOM (no SSR styles for
+ * whileInView elements, and by the time the trigger fires the element reads
+ * its final computed state — a zero-distance snap). Instead the hidden
+ * start state lives in CSS (`@media (scripting: enabled)` in home.css, so
+ * it applies before first paint and never hides content without JS) and an
+ * IntersectionObserver toggles `.is-revealed` to run the CSS transition.
+ * Browsers without the scripting media feature simply never hide anything.
+ *
  * The `.hs-reveal` class is always present so CSS can target reveal wrappers
  * (e.g. the no-JS fallback in `home.css`).
  */
@@ -304,26 +313,57 @@ export function Reveal({
   style,
 }: RevealProps) {
   const prefersReduced = usePrefersReducedMotion();
+  const ref = useRef<HTMLDivElement>(null);
+  const [revealed, setRevealed] = useState(false);
+
+  useEffect(() => {
+    if (prefersReduced) return;
+    const el = ref.current;
+    if (!el) return;
+    if (typeof IntersectionObserver === "undefined") {
+      setRevealed(true);
+      return;
+    }
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) {
+            setRevealed(true);
+            if (once) observer.unobserve(entry.target);
+          } else if (!once) {
+            setRevealed(false);
+          }
+        }
+      },
+      { threshold: amount },
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [prefersReduced, amount, once]);
 
   if (prefersReduced) {
     return (
-      <div className={cx("hs-reveal", className)} style={style}>
+      <div className={cx("hs-reveal", "is-revealed", className)} style={style}>
         {children}
       </div>
     );
   }
 
   return (
-    <motion.div
-      className={cx("hs-reveal", className)}
-      style={style}
-      initial={{ opacity: 0.001, y }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once, amount }}
-      transition={{ duration, delay, ease: EASE_OUT_EXPO }}
+    <div
+      ref={ref}
+      className={cx("hs-reveal", revealed && "is-revealed", className)}
+      style={
+        {
+          ...style,
+          transitionDelay: `${delay}s`,
+          transitionDuration: `${duration}s`,
+          "--reveal-y": `${y}px`,
+        } as CSSProperties
+      }
     >
       {children}
-    </motion.div>
+    </div>
   );
 }
 

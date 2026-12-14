@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { KeyboardEvent, ReactNode } from "react";
 import Link from "next/link";
 import { motion } from "motion/react";
@@ -70,7 +70,7 @@ const MONO_FONT = "var(--font-geist-mono), ui-monospace, SFMono-Regular, monospa
 /**
  * Centrepiece of the route: filterable two-column project grid.
  * Tabs are a real `tablist` (roving tabindex + arrow keys) and the active tab
- * indicator slides between them with a shared `layoutId`.
+ * indicator glides between them via a measured CSS transition.
  * Cards link to their detail page via a stretched title link; the external
  * live-site arrow is a separate anchor stacked above it (never nested).
  */
@@ -80,6 +80,36 @@ export function Projects() {
   const tabRefs = useRef<Array<HTMLButtonElement | null>>([]);
 
   const activeIndex = Math.max(0, TABS.indexOf(active));
+
+  /* Sliding tab indicator, measured from the active button and moved with a
+     CSS transition. (Motion's layoutId span shared the static-export
+     initial-style failure: it snapped instead of gliding.) Measured in an
+     effect after mount/resize/font-load; first placement mounts already at
+     the right spot, subsequent tab changes glide. */
+  const [indicator, setIndicator] = useState<{
+    x: number;
+    y: number;
+    width: number;
+    height: number;
+  } | null>(null);
+
+  useEffect(() => {
+    const measure = () => {
+      const el = tabRefs.current[activeIndex];
+      if (!el) return;
+      setIndicator({
+        x: el.offsetLeft,
+        y: el.offsetTop,
+        width: el.offsetWidth,
+        height: el.offsetHeight,
+      });
+    };
+    measure();
+    document.fonts?.ready.then(measure).catch(() => {});
+    window.addEventListener("resize", measure);
+    return () => window.removeEventListener("resize", measure);
+  }, [activeIndex]);
+
   const visible =
     active === ALL_WORK ? PROJECTS : PROJECTS.filter((project) => project.category === active);
 
@@ -226,7 +256,29 @@ export function Projects() {
         }
       />
 
-      <div role="tablist" aria-label="Filter projects" className="flex flex-wrap items-center gap-3 pt-4">
+      <div
+        role="tablist"
+        aria-label="Filter projects"
+        className="relative flex flex-wrap items-center gap-3 pt-4"
+      >
+        {indicator ? (
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute left-0 top-0 rounded-[var(--radius-pill)]"
+            style={{
+              width: indicator.width,
+              height: indicator.height,
+              transform: `translate(${indicator.x}px, ${indicator.y}px)`,
+              background: "var(--primary-glow)",
+              border: "1px solid rgba(109, 94, 252, 0.35)",
+              transitionProperty: prefersReduced
+                ? "none"
+                : "transform, width, height",
+              transitionDuration: prefersReduced ? "0s" : "0.4s",
+              transitionTimingFunction: "var(--ease-out-expo)",
+            }}
+          />
+        ) : null}
         {TABS.map((tab, index) => {
           const isActive = tab === active;
           return (
@@ -246,18 +298,6 @@ export function Projects() {
               className="relative cursor-pointer rounded-[var(--radius-pill)] px-4 py-2 text-sm font-medium transition-[color,opacity] duration-200 hover:opacity-80"
               style={{ color: isActive ? "var(--primary-text)" : "var(--foreground-soft)" }}
             >
-              {isActive ? (
-                <motion.span
-                  aria-hidden="true"
-                  className="absolute inset-0 rounded-[var(--radius-pill)]"
-                  style={{
-                    background: "var(--primary-glow)",
-                    border: "1px solid rgba(109, 94, 252, 0.35)",
-                  }}
-                  layoutId="projects-tab-indicator"
-                  transition={{ duration: prefersReduced ? 0 : 0.4, ease: EASE_OUT_EXPO }}
-                />
-              ) : null}
               <span className="relative">{tab}</span>
             </button>
           );

@@ -840,6 +840,92 @@ html:has(.home[data-theme="dark"]) {
   scrollbar-color: var(--border-strong) transparent;
 }
 
+/* ------------------------------------------- CSS-driven entrances -------- */
+
+/* Hero line-mask entrance keyframes (referenced only inside the
+   scripting-gated block below; keyframes alone hide nothing). */
+@keyframes hs-hero-line {
+  from {
+    transform: translateY(120%);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+
+@keyframes hs-hero-fade-up {
+  from {
+    opacity: 0.001;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes hs-hero-fade {
+  from {
+    opacity: 0.001;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* Reveal + hero entrances are CSS-driven (see Reveal in primitives.tsx and
+   Hero): Motion's `initial` values do not reliably reach the DOM in the
+   static export (no SSR styles for whileInView; by hydration/first paint
+   elements already read their final computed state, so tweens snap zero-
+   distance). Putting the hidden start states in CSS applies them before
+   first paint, independent of hydration timing. They are gated behind
+   (scripting: enabled): with scripting off — or in browsers without the
+   scripting media feature — nothing starts hidden and content is simply
+   visible (graceful no-animation fallback). Reveal's in-view toggling is
+   class-based via IntersectionObserver; durations/delays come from inline
+   styles set by the component. */
+@media (scripting: enabled) {
+  .hs-reveal {
+    opacity: 0.001;
+    transform: translateY(var(--reveal-y, 24px));
+    transition-property: opacity, transform;
+    transition-timing-function: var(--ease-out-expo);
+  }
+
+  .hs-reveal.is-revealed {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  .hs-line {
+    animation: hs-hero-line 0.9s var(--ease-out-expo) 0.22s backwards;
+  }
+
+  .hs-line-mask:nth-child(2) .hs-line {
+    animation-delay: 0.36s;
+  }
+
+  /* the gradient line keeps its background pan alongside the entrance
+     (both are `animation` shorthands, so they must be combined here) */
+  .hs-line.gradient-text {
+    animation:
+      hs-hero-line 0.9s var(--ease-out-expo) 0.36s backwards,
+      home-gradient-pan 16s linear infinite;
+  }
+
+  .hs-hero__sub {
+    animation: hs-hero-fade-up 0.7s var(--ease-out-expo) 0.5s backwards;
+  }
+
+  .hs-hero__actions {
+    animation: hs-hero-fade-up 0.7s var(--ease-out-expo) 0.62s backwards;
+  }
+
+  .hs-hero__cue {
+    animation: hs-hero-fade 0.8s var(--ease-out-expo) 0.8s backwards;
+  }
+}
+
 /* ------------------------------------------------------- no-script path --- */
 
 /* Motion writes its resting styles inline; if scripting is unavailable those
@@ -872,6 +958,16 @@ html:has(.home[data-theme="dark"]) {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
+  }
+
+  /* CSS hero entrances (scripting-gated block above): kill them outright so
+     reduced-motion users don't sit in the backwards-fill start state for
+     each entrance delay (the *-duration crush above does not reset delays). */
+  .hs-line,
+  .hs-hero__sub,
+  .hs-hero__actions,
+  .hs-hero__cue {
+    animation: none !important;
   }
 
   /* .hs-btn / .hs-icon-btn / .hs-logo hover rules live in Header.css */
