@@ -464,6 +464,18 @@ html[data-theme="dark"] {
   padding-block: clamp(3rem, 9vh, 6.5rem) clamp(2rem, 6vh, 4rem);
 }
 
+/* Mobile: the fixed header occupies the top 78px (wrap padding-top 1rem +
+   nav bar 62px: 44px controls + 0.5rem padding + borders — see Header.css).
+   With justify-content: center on a min-height: 85svh hero, short viewports
+   leave almost no centering slack, so the title rode up under the bar.
+   Floor the top padding at 6.75rem (108px = header 78px + 30px breathing):
+   title-top is always >= padding-top, so clearance holds at any height. */
+@media (max-width: 768px) {
+  .hs-hero {
+    padding-top: clamp(6.75rem, 18svh, 8.5rem);
+  }
+}
+
 .hs-hero__inner {
   display: flex;
   flex: 1;
