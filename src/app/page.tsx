@@ -1,25 +1,40 @@
-import Image from "next/image";
-import GithubActivity from "./components/GithubActivity";
 import type { Metadata } from "next";
+import HomePage from "./home/page";
 
 export const metadata: Metadata = {
-  title: "Ion-Sebastian Bucel — Portfolio",
-  description: "",
+  title: "Ion-Sebastian Bucel — Full Stack Developer",
+  description: "Full Stack Developer with 5+ years building SaaS platforms, REST APIs and scalable web applications with Laravel, Node.js, TypeScript, Next.js and React. Open-source author of the fancourier-node-sdk and sameday-node-sdk TypeScript SDKs.",
+  keywords: ["Ion-Sebastian Bucel", "Full Stack Developer", "Software Developer Constanta", "TypeScript", "Node.js", "NestJS", "Laravel", "Next.js", "React", "PostgreSQL", "Docker", "Kubernetes", "fancourier-node-sdk", "sameday-node-sdk"],
+  authors: [{ name: "Ion-Sebastian Bucel", url: "https://github.com/bucel-sebastian" }],
+  creator: "Ion-Sebastian Bucel",
+  publisher: "Ion-Sebastian Bucel",
+  alternates: { canonical: "/" },
+  openGraph: {
+    type: "website",
+    locale: "en_US",
+    url: "/",
+    siteName: "Ion-Sebastian Bucel",
+    title: "Ion-Sebastian Bucel — Full Stack Developer",
+    description: "Full Stack Developer with 5+ years building SaaS platforms, REST APIs and scalable web applications with Laravel, Node.js, TypeScript, Next.js and React. Open-source author of the fancourier-node-sdk and sameday-node-sdk TypeScript SDKs.",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Ion-Sebastian Bucel — Full Stack Developer",
+    description: "Full Stack Developer with 5+ years building SaaS platforms, REST APIs and scalable web applications with Laravel, Node.js, TypeScript, Next.js and React. Open-source author of the fancourier-node-sdk and sameday-node-sdk TypeScript SDKs.",
+  },
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      "max-image-preview": "large",
+      "max-snippet": -1,
+      "max-video-preview": -1,
+    },
+  },
 };
 
-export default function Home() {
-  return (
-    <>
-      <div className="flex flex-col items-center justify-center min-h-screen py-2">
-        <h1 className="text-4xl font-bold text-center mb-8">
-          Ion-Sebastian Bucel
-        </h1>
-        <p className="text-lg text-center mb-8">
-          This website is under construction.
-        </p>
-        <GithubActivity />
-        
-    </div>
-    </>
-  );
+export default function RootPage() {
+  return <HomePage />;
 }

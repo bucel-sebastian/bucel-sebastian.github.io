@@ -43,7 +43,7 @@ const NPM_SEARCH_URL = `https://registry.npmjs.org/-/v1/search?text=maintainer:$
 const MAX_TAGS = 4;
 
 /** Empty grid cells rendered while the first fetch is in flight. */
-const SKELETONS = [0, 1, 2];
+const SKELETONS = [0, 1];
 
 /** One `package` object inside the npm registry search response. */
 interface NpmSearchPackage {
@@ -209,7 +209,7 @@ export function NpmPackages() {
       <SectionHeader
         eyebrow="Open Source"
         heading="NPM Packages"
-        description="Open-source packages I publish on npm."
+        description="Open-source TypeScript SDKs for Romanian courier APIs — published on npm and built in the open on GitHub."
         action={
           <PillButton variant="outline" href={NPM_PROFILE_URL} trailingIcon={<ArrowUpRightIcon />}>
             View NPM Profile
@@ -218,7 +218,7 @@ export function NpmPackages() {
       />
 
       <div
-        className="grid grid-cols-1 gap-5 md:grid-cols-3 md:gap-6"
+        className="grid grid-cols-1 gap-5 md:grid-cols-2 md:gap-6"
         aria-busy={state.status === "loading"}
       >
         {content}

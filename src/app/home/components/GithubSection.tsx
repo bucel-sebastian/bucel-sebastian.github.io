@@ -4,7 +4,37 @@ import GithubActivity, { type YearSelectorProps } from "@/app/components/GithubA
 import type { ThemeInput } from "react-activity-calendar";
 import { motion } from "motion/react";
 import { useSyncExternalStore } from "react";
-import { Card, EASE_OUT_EXPO, Reveal, SectionHeader, SectionShell, usePrefersReducedMotion } from "../../components/ui/primitives";
+import type { ReactNode } from "react";
+import { Card, EASE_OUT_EXPO, PillButton, Reveal, SectionHeader, SectionShell, usePrefersReducedMotion } from "../../components/ui/primitives";
+
+/* --------------------------------------------------------------- icons ---- */
+
+function Glyph({ children, size = 16 }: { children: ReactNode; size?: number }) {
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={1.7}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      {children}
+    </svg>
+  );
+}
+
+function ArrowUpRightIcon() {
+  return (
+    <Glyph>
+      <path d="M7 17 17 7" />
+      <path d="M8 7h9v9" />
+    </Glyph>
+  );
+}
 
 /* ------------------------------------------------------------- theming ---- */
 
@@ -85,7 +115,17 @@ export function GithubSection() {
       <SectionHeader
         eyebrow="Contributions"
         heading="GitHub Activity"
-        description="A short description of this section goes here."
+        description="My day-to-day open-source work — including the FanCourier and Sameday TypeScript SDKs published below."
+        action={
+          <PillButton
+            variant="outline"
+            href="https://github.com/bucel-sebastian"
+            external
+            trailingIcon={<ArrowUpRightIcon />}
+          >
+            View GitHub Profile
+          </PillButton>
+        }
       />
 
       <Reveal>

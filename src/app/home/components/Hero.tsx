@@ -35,19 +35,12 @@ function ArrowUpRightIcon() {
   );
 }
 
-function CalendarIcon() {
-  return (
-    <Glyph>
-      <rect x="3" y="5" width="18" height="16" rx="2" />
-      <path d="M16 3v4M8 3v4M3 11h18" />
-    </Glyph>
-  );
-}
-
 /* ----------------------------------------------------------------- hero ---- */
 
+const CV_URL = `${process.env.NEXT_PUBLIC_BASE_PATH ?? ""}/Ion-Sebastian_Bucel_CV.pdf`;
+
 /**
- * First screen: eyebrow row, two-line headline (second line gradient), short
+ * First screen: two-line headline (second line gradient), short
  * subtitle, three calls to action and an "explore" scroll cue.
  * Entrance is a staggered timeline; reduced motion renders everything in place.
  */
@@ -57,20 +50,6 @@ export function Hero() {
   return (
     <section id="home-hero" className="hs-hero" aria-labelledby="home-hero-title">
       <div className="hs-container hs-hero__inner">
-        <motion.p
-          className="hs-hero__eyebrow"
-          initial={prefersReduced ? false : { opacity: 0.001, y: 16 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6, delay: 0.12, ease: EASE }}
-        >
-          <span className="hs-dot" aria-hidden="true" />
-          <span>Available for selected work</span>
-          <span className="hs-hero__dash" aria-hidden="true">
-            —
-          </span>
-          <span className="hs-hero__mono">Independent developer / [City]</span>
-        </motion.p>
-
         <h1 className="h-display hs-hero__title" id="home-hero-title">
           <span className="hs-line-mask">
             <motion.span
@@ -79,7 +58,7 @@ export function Hero() {
               animate={{ y: 0 }}
               transition={{ duration: 0.9, delay: 0.22, ease: EASE }}
             >
-              Your headline{" "}
+              Full-stack developer{" "}
             </motion.span>
           </span>
           <span className="hs-line-mask">
@@ -89,7 +68,7 @@ export function Hero() {
               animate={{ y: 0 }}
               transition={{ duration: 0.9, delay: 0.36, ease: EASE }}
             >
-              goes here.
+              building for scale.
             </motion.span>
           </span>
         </h1>
@@ -100,7 +79,7 @@ export function Hero() {
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.7, delay: 0.5, ease: EASE }}
         >
-          Web · Mobile · AI · Product thinking
+          5+ years building SaaS platforms, REST APIs and scalable web applications — backend-leaning, with Laravel, Node.js, TypeScript, Next.js and React.
         </motion.p>
 
         <motion.div
@@ -112,11 +91,11 @@ export function Hero() {
           <PillButton variant="primary" href="#projects" trailingIcon={<ArrowUpRightIcon />}>
             View Projects
           </PillButton>
-          <PillButton variant="outline" href="#" leadingIcon={<CalendarIcon />}>
-            Book a call
-          </PillButton>
-          <PillButton variant="ghost" href="/Ion-Sebastian_Bucel_CV.pdf">
+          <PillButton variant="outline" href={CV_URL}>
             Download CV
+          </PillButton>
+          <PillButton variant="ghost" href="mailto:bucel.ionsebastian@gmail.com">
+            Email me
           </PillButton>
         </motion.div>
 

@@ -152,8 +152,7 @@ body:has(.home[data-theme="dark"]) header {
 
 /* base already sets pointer-events: none on the wrap with `auto` on the nav —
    kill that override the moment the hide starts (visibility catches up later) */
-.hs-nav-wrap.is-hidden .hs-nav,
-.hs-nav-wrap.is-hidden .hs-nav__menu {
+.hs-nav-wrap.is-hidden .hs-nav {
   pointer-events: none;
 }
 
@@ -180,14 +179,35 @@ body:has(.home[data-theme="dark"]) header {
 }
 
 .hs-nav__cluster {
-  display: none;
+  display: flex;
   align-items: center;
   gap: 0.5rem;
 }
 
-@media (min-width: 768px) {
-  .hs-nav__cluster {
-    display: flex;
+/* "Let's Talk" header CTA — the shared .hs-btn--primary styling, slightly
+   bolder, compacting on narrow screens and going icon-only when space is
+   tight (the aria-label still names it). Radius deliberately matches the
+   other header-bar buttons (.hs-logo / .hs-icon-btn: var(--radius-sm)), not
+   .hs-btn's pill; the two-class selector outranks .hs-btn's later pill rule. */
+.hs-btn.hs-nav__talk {
+  border-radius: var(--radius-sm);
+  font-weight: 600;
+}
+
+@media (max-width: 768px) {
+  .hs-nav__talk {
+    padding: 0.55rem 1rem;
+    font-size: 0.8125rem;
+  }
+}
+
+@media (max-width: 560px) {
+  .hs-nav__talk {
+    padding-inline: 0.85rem;
+  }
+
+  .hs-nav__talk-label {
+    display: none;
   }
 }
 
@@ -234,48 +254,70 @@ body:has(.home[data-theme="dark"]) header {
   }
 }
 
-/* section menu opened by the hamburger */
+/* section menu opened by the hamburger — full-screen overlay. Rendered
+   outside .hs-nav-wrap (see Header.tsx) so the hide-on-scroll transform and
+   visibility never trap it; the nav bar (z-index 60 on the wrap) floats
+   above at z-index 50 here, keeping the logo and toggle reachable. */
 .hs-nav__menu {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  overflow: hidden;
+  background: var(--background);
+  color: var(--foreground);
+}
+
+/* soft primary-coloured atmosphere over the page background, token colours
+   only so it follows the light/dark restatement on `header` */
+.hs-nav__menu::before {
+  content: "";
   position: absolute;
-  top: calc(100% + 0.5rem);
-  left: 0;
-  right: 0;
-  z-index: 1;
-  pointer-events: auto;
-  padding: 0.625rem;
-  border: 1px solid var(--border);
-  border-radius: 1rem;
-  background: var(--surface);
-  box-shadow: var(--shadow-2);
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(38rem 24rem at 85% 8%, color-mix(in srgb, var(--primary) 14%, transparent), transparent 65%),
+    radial-gradient(30rem 20rem at 8% 90%, color-mix(in srgb, var(--primary-strong) 10%, transparent), transparent 65%);
+}
+
+.hs-nav__menu-inner {
+  position: relative;
+  height: 100%;
+  overflow-y: auto;
+  box-sizing: border-box;
+  /* clear the floating nav bar above (wrap padding + bar height) */
+  padding: clamp(5.5rem, 12vh, 7.5rem) var(--gutter) 3rem;
 }
 
 .hs-nav__menu-list {
   list-style: none;
-  margin: 0;
+  margin: 0 auto;
   padding: 0;
-  display: grid;
-  gap: 0.125rem;
-  max-height: min(60vh, 26rem);
-  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  max-width: var(--container);
 }
 
 .hs-nav__menu-link {
   display: flex;
-  align-items: center;
-  gap: 0.75rem;
-  padding: 0.625rem 0.75rem;
+  align-items: baseline;
+  gap: 1.25rem;
+  width: max-content;
+  max-width: 100%;
+  padding: 0.45rem 0.5rem;
   border-radius: var(--radius-sm);
   color: var(--foreground);
-  font-size: 0.9375rem;
+  /* `--font-display` is declared on `.home` only (see .hs-logo) */
+  font-family: var(--font-display, var(--font-geist-sans)), ui-sans-serif, system-ui, sans-serif;
+  font-size: clamp(1.9rem, 4.2vw, 2.9rem);
   font-weight: 500;
+  line-height: 1.08;
+  letter-spacing: -0.04em;
   text-decoration: none;
-  transition:
-    background-color var(--dur-fast) var(--ease-out-expo),
-    color var(--dur-fast) var(--ease-out-expo);
+  transition: color var(--dur-base) var(--ease-out-expo);
 }
 
-.hs-nav__menu-link:hover {
-  background: rgba(109, 94, 252, 0.08);
+.hs-nav__menu-link:hover,
+.hs-nav__menu-link:focus-visible {
   color: var(--primary-text);
 }
 
@@ -284,17 +326,98 @@ body:has(.home[data-theme="dark"]) header {
   outline-offset: -2px;
 }
 
-.hs-nav__menu-index {
-  font-family: var(--font-geist-mono), ui-monospace, SFMono-Regular, monospace;
-  font-size: 0.6875rem;
-  letter-spacing: 0.08em;
-  color: var(--muted);
+/* Hover cue: the label shifts right and a scaled-up arrow slides in beside
+   it — appearing never shifts layout (the arrow keeps its reserved gap). */
+.hs-nav__menu-label {
+  transition: transform var(--dur-fast) var(--ease-out-expo);
 }
 
-@media (min-width: 768px) {
-  .hs-nav__menu-list {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+.hs-nav__menu-link:hover .hs-nav__menu-label,
+.hs-nav__menu-link:focus-visible .hs-nav__menu-label {
+  transform: translateX(0.5rem);
+}
+
+.hs-nav__menu-arrow {
+  color: var(--primary-text);
+  font-size: 0.45em;
+  line-height: 1;
+  opacity: 0;
+  transform: translateX(-10px);
+  transition:
+    opacity var(--dur-fast) var(--ease-out-expo),
+    transform var(--dur-fast) var(--ease-out-expo);
+}
+
+.hs-nav__menu-link:hover .hs-nav__menu-arrow,
+.hs-nav__menu-link:focus-visible .hs-nav__menu-arrow {
+  opacity: 1;
+  transform: translateX(0);
+}
+
+/* Touch devices have no hover: keep a faint arrow as a standing affordance. */
+@media (hover: none) {
+  .hs-nav__menu-arrow {
+    opacity: 0.45;
+    transform: none;
   }
+}
+
+/* Short viewports (small laptops, landscape phones): shrink the type by
+   height so the nine rows fit the overlay without scrolling. */
+@media (max-height: 760px) {
+  .hs-nav__menu-link {
+    font-size: clamp(1.55rem, 5.8vh, 2.3rem);
+    padding-block: 0.35rem;
+  }
+}
+
+@media (max-width: 640px) {
+  .hs-nav__menu-link {
+    font-size: clamp(1.5rem, 7vw, 2rem);
+    padding-block: 0.6rem;
+  }
+}
+
+/* theme toggle inside the overlay: a subordinate pill below the link list,
+   separated by a hairline — deliberately quieter than the oversized links */
+.hs-nav__menu-theme {
+  max-width: var(--container);
+  margin: 2.25rem auto 0;
+  padding-top: 1.75rem;
+  border-top: 1px solid var(--border);
+}
+
+.hs-nav__theme-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.65rem;
+  padding: 0.7rem 1.15rem;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-pill);
+  background: var(--surface);
+  color: var(--foreground-soft);
+  font-family: inherit;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  line-height: 1;
+  cursor: pointer;
+  transition:
+    transform var(--dur-base) var(--ease-out-expo),
+    border-color var(--dur-base) var(--ease-out-expo),
+    color var(--dur-base) var(--ease-out-expo),
+    background-color var(--dur-base) var(--ease-out-expo);
+}
+
+.hs-nav__theme-toggle:hover {
+  transform: translateY(-1px);
+  border-color: var(--primary);
+  color: var(--primary-text);
+}
+
+.hs-nav__theme-toggle:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+  color: var(--primary-text);
 }
 
 /* --------------------------------------------------------------- buttons -- */
@@ -434,20 +557,6 @@ body:has(.home[data-theme="dark"]) header {
   padding-inline: 0.8rem;
 }
 
-.hs-icon-btn--accent {
-  background: var(--primary);
-  border-color: transparent;
-  color: var(--primary-foreground);
-  box-shadow: 0 8px 20px var(--primary-glow);
-}
-
-.hs-icon-btn--accent:hover {
-  background: var(--primary-strong);
-  border-color: transparent;
-  color: var(--primary-foreground);
-  box-shadow: 0 14px 28px rgba(109, 94, 252, 0.32);
-}
-
 /* ------------------------------------------------------- no-script path --- */
 
 /* Motion pins its resting styles inline; without scripting they never get
@@ -480,7 +589,16 @@ body:has(.home[data-theme="dark"]) header {
 
   .hs-btn:hover,
   .hs-icon-btn:hover,
-  .hs-logo:hover {
+  .hs-logo:hover,
+  .hs-nav__theme-toggle:hover,
+  .hs-nav__menu-link:hover .hs-nav__menu-label,
+  .hs-nav__menu-link:hover .hs-nav__menu-arrow,
+  .hs-nav__menu-link:focus-visible .hs-nav__menu-arrow {
     transform: none;
+  }
+
+  .hs-nav__menu-label,
+  .hs-nav__menu-arrow {
+    transition: none;
   }
 }

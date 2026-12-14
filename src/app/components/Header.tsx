@@ -2,7 +2,7 @@
 
 import "./Header.css";
 
-import { AnimatePresence, motion } from "motion/react";
+import { AnimatePresence, motion, type Variants } from "motion/react";
 import {
   useEffect,
   useRef,
@@ -126,10 +126,11 @@ function CalendarIcon() {
   );
 }
 
-function PhoneIcon() {
+function MailIcon() {
   return (
     <Glyph>
-      <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.79 19.79 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z" />
+      <rect x="2" y="4" width="20" height="16" rx="2" />
+      <path d="M22 6l-10 7L2 6" />
     </Glyph>
   );
 }
@@ -152,40 +153,26 @@ function CloseIcon() {
 
 /** In-page section anchors surfaced by the menu (ids live on each section). */
 const MENU_LINKS = [
-  "highlights",
   "about",
   "projects",
   "services",
-  "companies",
+  "experience",
   "github",
   "skills",
   "npm-packages",
-  "games",
-  "proof-of-concepts",
-  "legacy-projects",
-  "certifications",
-  "skill-badges",
-  "volunteering",
-  "testimonials",
+  "education",
   "contact",
 ] as const;
 
 const MENU_LABELS: Record<(typeof MENU_LINKS)[number], string> = {
-  highlights: "Highlights",
   about: "About",
   projects: "Projects",
   services: "Services",
-  companies: "Companies",
+  experience: "Experience",
   github: "GitHub",
   skills: "Skills",
   "npm-packages": "NPM Packages",
-  games: "Games",
-  "proof-of-concepts": "Proof of Concepts",
-  "legacy-projects": "Legacy Projects",
-  certifications: "Certifications",
-  "skill-badges": "Skill Badges",
-  volunteering: "Volunteering",
-  testimonials: "Testimonials",
+  education: "Education",
   contact: "Contact",
 };
 
@@ -203,6 +190,8 @@ function Header() {
   );
   const wrapRef = useRef<HTMLDivElement>(null);
   const toggleRef = useRef<HTMLButtonElement>(null);
+  const headerRef = useRef<HTMLElement>(null);
+  const menuRef = useRef<HTMLDivElement>(null);
   const openRef = useRef(open);
 
   useEffect(() => {
@@ -355,6 +344,15 @@ function Header() {
         )
       )
         return;
+      // The overlay lives outside the wrap, so its controls count as
+      // "outside" here — links close via their click handler (and navigate),
+      // and the in-overlay theme button must not close the menu at all.
+      // Background clicks still close via the branch below.
+      if (
+        event.target instanceof Element &&
+        event.target.closest(".hs-nav__menu a, .hs-nav__menu button")
+      )
+        return;
       setOpen(false);
     };
     const onKeyDown = (event: KeyboardEvent) => {
@@ -367,6 +365,51 @@ function Header() {
     document.addEventListener("keydown", onKeyDown);
     return () => {
       document.removeEventListener("pointerdown", onPointerDown);
+      document.removeEventListener("keydown", onKeyDown);
+    };
+  }, [open]);
+
+  /* Full-screen overlay behaviour while open: move focus to the first item,
+     trap Tab within the header's visible controls (nav bar floats above the
+     overlay, so its buttons are part of the cycle), and lock body scroll.
+     Cleanup restores scroll on close and on unmount. Escape/outside-click
+     closing lives in the effect above and is unchanged. */
+  useEffect(() => {
+    if (!open) return;
+
+    const previousBodyOverflow = document.body.style.overflow;
+    const previousHtmlOverflow = document.documentElement.style.overflow;
+    document.body.style.overflow = "hidden";
+    document.documentElement.style.overflow = "hidden";
+
+    menuRef.current?.querySelector<HTMLElement>("a[href]")?.focus({ preventScroll: true });
+
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== "Tab") return;
+      const root = headerRef.current;
+      if (!root) return;
+      const focusables = Array.from(
+        root.querySelectorAll<HTMLElement>('a[href], button:not([disabled])'),
+      ).filter((el) => el.getClientRects().length > 0);
+      if (focusables.length === 0) return;
+      const first = focusables[0];
+      const last = focusables[focusables.length - 1];
+      const active = document.activeElement as HTMLElement | null;
+      if (event.shiftKey) {
+        if (!active || active === first || !focusables.includes(active)) {
+          event.preventDefault();
+          last.focus({ preventScroll: true });
+        }
+      } else if (active === last) {
+        event.preventDefault();
+        first.focus({ preventScroll: true });
+      }
+    };
+
+    document.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.body.style.overflow = previousBodyOverflow;
+      document.documentElement.style.overflow = previousHtmlOverflow;
       document.removeEventListener("keydown", onKeyDown);
     };
   }, [open]);
@@ -386,8 +429,58 @@ function Header() {
     }
   };
 
+  /* Overlay choreography: panel wipes down via clip-path while items stagger
+     in; exit reverses the stagger (staggerDirection: -1) as the panel wipes
+     back up. Reduced motion collapses all of it to a brief opacity swap. */
+  const panelVariants: Variants = prefersReduced
+    ? {
+        visible: { opacity: 1, transition: { duration: 0.01 } },
+        exit: { opacity: 0, transition: { duration: 0.01 } },
+      }
+    : {
+        hidden: { clipPath: "inset(0 0 100% 0)" },
+        visible: {
+          clipPath: "inset(0 0 0% 0)",
+          transition: {
+            duration: 0.36,
+            ease: EASE_OUT_EXPO,
+            staggerChildren: 0.028,
+            delayChildren: 0.04,
+          },
+        },
+        exit: {
+          clipPath: "inset(0 0 100% 0)",
+          transition: {
+            duration: 0.3,
+            ease: [0.76, 0, 0.24, 1],
+            staggerChildren: 0.02,
+            staggerDirection: -1,
+            delayChildren: 0.02,
+          },
+        },
+      };
+
+  const itemVariants: Variants = prefersReduced
+    ? {
+        visible: { opacity: 1, y: 0, transition: { duration: 0.01 } },
+        exit: { opacity: 0, transition: { duration: 0.01 } },
+      }
+    : {
+        hidden: { opacity: 0, y: 28 },
+        visible: {
+          opacity: 1,
+          y: 0,
+          transition: { duration: 0.25, ease: EASE_OUT_EXPO },
+        },
+        exit: {
+          opacity: 0,
+          y: -14,
+          transition: { duration: 0.16, ease: [0.76, 0, 0.24, 1] },
+        },
+      };
+
   return (
-    <header>
+    <header ref={headerRef}>
       <div
         className={`hs-nav-wrap${scrolledOut ? " is-hidden" : ""}`}
         ref={wrapRef}
@@ -403,53 +496,22 @@ function Header() {
             className="hs-logo"
             href="#home-hero"
             aria-label="Ion-Sebastian Bucel — Homepage"
+            onClick={() => setOpen(false)}
           >
             <span aria-hidden="true">[BIS]</span>
           </a>
 
           <div className="hs-nav__right">
             <div className="hs-nav__cluster">
-              <button
-                type="button"
-                className="hs-icon-btn"
-                aria-label={
-                  theme === "light"
-                    ? "Switch to dark theme"
-                    : "Switch to light theme"
-                }
-                onClick={toggleTheme}
-              >
-                <span style={GLYPH_SLOT} aria-hidden="true">
-                  {prefersReduced ? (
-                    theme === "light" ? <MoonIcon /> : <SunIcon />
-                  ) : (
-                    <AnimatePresence initial={false}>
-                      <motion.span
-                        key={theme}
-                        style={{ gridArea: "1 / 1" }}
-                        initial={{ opacity: 0, rotate: -75, scale: 0.6 }}
-                        animate={{ opacity: 1, rotate: 0, scale: 1 }}
-                        exit={{
-                          opacity: 0,
-                          rotate: 75,
-                          scale: 0.6,
-                          transition: { duration: 0.18, ease: EASE_OUT_EXPO },
-                        }}
-                        transition={{ duration: 0.3, ease: EASE_OUT_EXPO }}
-                      >
-                        {theme === "light" ? <MoonIcon /> : <SunIcon />}
-                      </motion.span>
-                    </AnimatePresence>
-                  )}
-                </span>
-              </button>
-
               <a
-                className="hs-icon-btn hs-icon-btn--accent"
-                href="#"
-                aria-label="Contact by phone"
+                className="hs-btn hs-btn--primary hs-nav__talk"
+                href="mailto:bucel.ionsebastian@gmail.com"
+                aria-label="Email Ion-Sebastian Bucel"
               >
-                <PhoneIcon />
+                <span className="hs-btn__icon" aria-hidden="true">
+                  <MailIcon />
+                </span>
+                <span className="hs-nav__talk-label">Let's Talk</span>
               </a>
             </div>
 
@@ -469,34 +531,86 @@ function Header() {
             </button>
           </div>
 
-          {open && (
-            <motion.div
-              id="hs-menu"
-              className="hs-nav__menu"
-              initial={prefersReduced ? false : { opacity: 0.001, y: -8 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
-            >
+        </motion.nav>
+      </div>
+
+      {/* Full-screen overlay, rendered outside the hide-on-scroll wrap so no
+          ancestor transform/visibility can trap or clip it. The nav bar
+          (z-index 60 in the wrap) floats above it; this panel sits at 50. The
+          theme toggle lives inside the overlay, below the link list. */}
+      <AnimatePresence>
+        {open && (
+          <motion.div
+            id="hs-menu"
+            ref={menuRef}
+            className="hs-nav__menu"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Site menu"
+            variants={panelVariants}
+            initial={prefersReduced ? false : "hidden"}
+            animate="visible"
+            exit={prefersReduced ? { opacity: 0, transition: { duration: 0.01 } } : "exit"}
+          >
+            <div className="hs-nav__menu-inner">
               <ul className="hs-nav__menu-list">
-                {MENU_LINKS.map((id, index) => (
-                  <li key={id}>
+                {MENU_LINKS.map((id) => (
+                  <motion.li key={id} variants={itemVariants}>
                     <a
                       className="hs-nav__menu-link"
                       href={`#${id}`}
                       onClick={() => setOpen(false)}
                     >
-                      <span className="hs-nav__menu-index" aria-hidden="true">
-                        {String(index + 1).padStart(2, "0")}
+                      <span className="hs-nav__menu-label">{MENU_LABELS[id]}</span>
+                      <span className="hs-nav__menu-arrow" aria-hidden="true">
+                        →
                       </span>
-                      <span>{MENU_LABELS[id]}</span>
                     </a>
-                  </li>
+                  </motion.li>
                 ))}
               </ul>
-            </motion.div>
-          )}
-        </motion.nav>
-      </div>
+
+              <motion.div className="hs-nav__menu-theme" variants={itemVariants}>
+                <button
+                  type="button"
+                  className="hs-nav__theme-toggle"
+                  aria-label={
+                    theme === "light"
+                      ? "Switch to dark theme"
+                      : "Switch to light theme"
+                  }
+                  onClick={toggleTheme}
+                >
+                  <span style={GLYPH_SLOT} aria-hidden="true">
+                    {prefersReduced ? (
+                      theme === "light" ? <MoonIcon /> : <SunIcon />
+                    ) : (
+                      <AnimatePresence initial={false}>
+                        <motion.span
+                          key={theme}
+                          style={{ gridArea: "1 / 1" }}
+                          initial={{ opacity: 0, rotate: -75, scale: 0.6 }}
+                          animate={{ opacity: 1, rotate: 0, scale: 1 }}
+                          exit={{
+                            opacity: 0,
+                            rotate: 75,
+                            scale: 0.6,
+                            transition: { duration: 0.18, ease: EASE_OUT_EXPO },
+                          }}
+                          transition={{ duration: 0.3, ease: EASE_OUT_EXPO }}
+                        >
+                          {theme === "light" ? <MoonIcon /> : <SunIcon />}
+                        </motion.span>
+                      </AnimatePresence>
+                    )}
+                  </span>
+                  <span>{theme === "light" ? "Dark theme" : "Light theme"}</span>
+                </button>
+              </motion.div>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </header>
   );
 }

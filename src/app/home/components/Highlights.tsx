@@ -64,16 +64,17 @@ function CalendarIcon() {
 
 interface Stat {
   value: number;
+  suffix: string;
   label: string;
   sub: string;
   icon: ReactNode;
 }
 
 const STATS: Stat[] = [
-  { value: 120, label: "Projects", sub: "Most built with [Your Stack]", icon: <LayersIcon /> },
-  { value: 15, label: "Certificates", sub: "Top issuer: [Issuer Name]", icon: <AwardIcon /> },
-  { value: 8, label: "Badges", sub: "Including [Provider]", icon: <BadgeIcon /> },
-  { value: 6, label: "Years Experience", sub: "Shipping since [Year]", icon: <CalendarIcon /> },
+  { value: 5, suffix: "+", label: "Years experience", sub: "Building production software since 2021", icon: <CalendarIcon /> },
+  { value: 600, suffix: "+", label: "Active clients", sub: "Courier platform I contribute to", icon: <LayersIcon /> },
+  { value: 100, suffix: "K", label: "AWBs processed monthly", sub: "Shipping labels sent through the platform", icon: <BadgeIcon /> },
+  { value: 400, suffix: "K+", label: "Participant submissions", sub: "Handled by Promoapp in its first year", icon: <AwardIcon /> },
 ];
 
 /** Four animated counters in a bordered 2×2 grid. */
@@ -87,8 +88,7 @@ export function Highlights() {
               <Reveal className="hs-stat" delay={index * 0.08}>
                 <span className="hs-stat__icon">{stat.icon}</span>
                 <p className="hs-stat__value">
-                  <CountUp value={stat.value} />
-                  <span className="hs-stat__plus">+</span>
+                  <CountUp value={stat.value} suffix={stat.suffix} />
                 </p>
                 <p className="hs-stat__label">{stat.label}</p>
                 <p className="hs-stat__sub">{stat.sub}</p>

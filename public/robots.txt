@@ -1,0 +1,34 @@
+# Allow all crawlers by default
+User-agent: *
+Allow: /
+
+# AI search bots — crawl for search and answer engines
+User-agent: OAI-SearchBot
+Allow: /
+
+User-agent: Claude-SearchBot
+Allow: /
+
+User-agent: PerplexityBot
+Allow: /
+
+User-agent: Googlebot
+Allow: /
+
+# AI training crawlers — crawl for model training
+User-agent: GPTBot
+Allow: /
+
+User-agent: ClaudeBot
+Allow: /
+
+User-agent: CCBot
+Allow: /
+
+User-agent: Google-Extended
+Allow: /
+
+User-agent: cohere-ai
+Allow: /
+
+Sitemap: https://bucel-sebastian.github.io/sitemap.xml

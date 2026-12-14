@@ -752,7 +752,7 @@ html:has(.home[data-theme="dark"]) {
   width: 100%;
 }
 
-/* Year tabs — same pill/tablist language as the Certifications filters. */
+/* Year tabs — same pill/tablist language as the other filter tabs. */
 .home .hs-gh-years {
   display: flex;
   flex-wrap: wrap;

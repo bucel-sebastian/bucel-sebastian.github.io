@@ -1,0 +1,39 @@
+# Ion-Sebastian Bucel
+
+Ion-Sebastian Bucel is a Full Stack Developer based in Constanta, Romania, with 5+ years of experience building SaaS platforms, REST APIs and scalable web applications with Laravel, Node.js, TypeScript, Next.js and React. He is currently at Digital Ninja S.R.L., working on a courier SaaS platform.
+
+## Contact
+
+- Email: [bucel.ionsebastian@gmail.com](mailto:bucel.ionsebastian@gmail.com)
+- Phone: +40 774 68 90 80
+- CV: [Ion-Sebastian Bucel CV](https://bucel-sebastian.github.io/Ion-Sebastian_Bucel_CV.pdf)
+
+## Profiles
+
+- GitHub: [https://github.com/bucel-sebastian](https://github.com/bucel-sebastian)
+- LinkedIn: [https://www.linkedin.com/in/bucel-ion-sebastian/](https://www.linkedin.com/in/bucel-ion-sebastian/)
+
+## Open source npm
+
+- [fancourier-node-sdk](https://www.npmjs.com/package/fancourier-node-sdk): TypeScript SDK for the FanCourier API
+- [sameday-node-sdk](https://www.npmjs.com/package/sameday-node-sdk): TypeScript SDK for the Sameday courier API
+
+## Selected work
+
+- [Promoapp](https://app.promoapp.ro/)
+- [Revista Piata](https://revista-piata.ro/)
+- [Selco Pitesti](https://selcopitesti.ro/)
+- [Inventive+](https://inventiveplus.ro/)
+- [Kandia Dulce](https://kandia-dulce.ro/)
+- [Batonul Fagaras](https://batonulfagaras.ro/)
+- [Thesis distributed notification system](https://github.com/bucel-sebastian/licenta-fmi)
+
+## Experience
+
+- Digital Ninja S.R.L. (Feb 2024–present)
+- Social Marketing Platform S.R.L. (Oct 2021–Jan 2024)
+
+## Education
+
+- Ovidius University of Constanta (MSc Cyber Security & Machine Learning, BSc Computer Science)
+- "Mircea cel Batran" Naval Academy
