@@ -13,7 +13,7 @@ export const contentType = "image/png";
 /**
  * Social preview card, rendered at build time by `next/og` (satori).
  * Colours are the site's dark-theme tokens inlined as literals
- * (home.css `.home[data-theme="dark"]`): background #0e0d14,
+ * (home.css `html[data-theme="dark"]`): background #0e0d14,
  * foreground #f1eefb, primary #6d5efc, primary-text #a497ff,
  * muted #a3a1b8. Layout is flexbox-only divs — satori supports no grid.
  */

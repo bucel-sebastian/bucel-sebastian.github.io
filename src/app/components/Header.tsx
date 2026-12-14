@@ -3,6 +3,7 @@
 import "./Header.css";
 
 import { AnimatePresence, motion, type Variants } from "motion/react";
+import Link from "next/link";
 import {
   useEffect,
   useRef,
@@ -82,22 +83,22 @@ function readStoredTheme(): "light" | "dark" | null {
 }
 
 /**
- * `.home` is the single source of truth for the theme: the layout's inline
- * script writes `data-theme` before first paint, the toggle writes it on
- * click, and the OS-follow path writes it on preference changes. The header
- * just mirrors it back — same subscription GithubSection uses for the
+ * `<html>` is the single source of truth for the theme: the layout's inline
+ * script writes `data-theme` there before first paint, the toggle writes it
+ * on click, and the OS-follow path writes it on preference changes. It lives
+ * on <html> (not the per-page `.home`) so it survives SPA navigations. The
+ * header just mirrors it back — same subscription GithubSection uses for the
  * calendar, so state can never drift from the DOM.
  */
 function subscribeTheme(onStoreChange: () => void): () => void {
-  const root = document.querySelector(".home");
-  if (!root) return () => {};
+  const root = document.documentElement;
   const observer = new MutationObserver(onStoreChange);
   observer.observe(root, { attributes: true, attributeFilter: ["data-theme"] });
   return () => observer.disconnect();
 }
 
 function readTheme(): "light" | "dark" {
-  return document.querySelector(".home")?.getAttribute("data-theme") === "dark"
+  return document.documentElement.getAttribute("data-theme") === "dark"
     ? "dark"
     : "light";
 }
@@ -151,7 +152,7 @@ function CloseIcon() {
   );
 }
 
-/** In-page section anchors surfaced by the menu (ids live on each section). */
+/** Homepage section anchors surfaced by the menu (ids live on each section). */
 const MENU_LINKS = [
   "about",
   "projects",
@@ -180,7 +181,7 @@ function Header() {
   const prefersReduced = usePrefersReducedMotion();
   const [open, setOpen] = useState(false);
   const [scrolledOut, setScrolledOut] = useState(false);
-  /* Mirrors `.home[data-theme]`: the server snapshot is `light`, so the static
+  /* Mirrors `html[data-theme]`: the server snapshot is `light`, so the static
      HTML (no attribute → light tokens) hydrates without a mismatch, then the
      value the inline script already applied shows up one frame later. */
   const theme = useSyncExternalStore(
@@ -206,9 +207,10 @@ function Header() {
     const scheme = window.matchMedia("(prefers-color-scheme: dark)");
     const onSchemeChange = (event: MediaQueryListEvent) => {
       if (readStoredTheme() !== null) return;
-      document
-        .querySelector(".home")
-        ?.setAttribute("data-theme", event.matches ? "dark" : "light");
+      document.documentElement.setAttribute(
+        "data-theme",
+        event.matches ? "dark" : "light",
+      );
     };
 
     scheme.addEventListener("change", onSchemeChange);
@@ -414,14 +416,13 @@ function Header() {
     };
   }, [open]);
 
-  /* Flip the route root's `data-theme` (what the CSS contract keys off), then
+  /* Flip <html>'s `data-theme` (what the CSS contract keys off), then
      remember the explicit choice so OS changes stop overriding it. No setState
      here: the MutationObserver store above repaints the icon from the attribute
-     itself. `.home` may be absent if this header ever renders without the route
-     wrapper — the optional chaining keeps the button harmless there. */
+     itself. */
   const toggleTheme = () => {
     const next = theme === "light" ? "dark" : "light";
-    document.querySelector(".home")?.setAttribute("data-theme", next);
+    document.documentElement.setAttribute("data-theme", next);
     try {
       localStorage.setItem("hs-theme", next);
     } catch {
@@ -492,14 +493,14 @@ function Header() {
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.7, delay: 0.05, ease: [0.16, 1, 0.3, 1] }}
         >
-          <a
+          <Link
             className="hs-logo"
-            href="#home-hero"
+            href="/#home-hero"
             aria-label="Ion-Sebastian Bucel — Homepage"
             onClick={() => setOpen(false)}
           >
             <span aria-hidden="true">[BIS]</span>
-          </a>
+          </Link>
 
           <div className="hs-nav__right">
             <div className="hs-nav__cluster">
@@ -556,16 +557,16 @@ function Header() {
               <ul className="hs-nav__menu-list">
                 {MENU_LINKS.map((id) => (
                   <motion.li key={id} variants={itemVariants}>
-                    <a
+                    <Link
                       className="hs-nav__menu-link"
-                      href={`#${id}`}
+                      href={`/#${id}`}
                       onClick={() => setOpen(false)}
                     >
                       <span className="hs-nav__menu-label">{MENU_LABELS[id]}</span>
                       <span className="hs-nav__menu-arrow" aria-hidden="true">
                         →
                       </span>
-                    </a>
+                    </Link>
                   </motion.li>
                 ))}
               </ul>

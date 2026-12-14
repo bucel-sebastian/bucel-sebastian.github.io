@@ -16,7 +16,7 @@ export const contentType = "image/png";
  * `twitter-image` routes (no shared/re-export pattern is specified), so each
  * file carries its own exports and render. Keep the two in sync when editing.
  * Colours are the site's dark-theme tokens inlined as literals
- * (home.css `.home[data-theme="dark"]`): background #0e0d14,
+ * (home.css `html[data-theme="dark"]`): background #0e0d14,
  * foreground #f1eefb, primary #6d5efc, primary-text #a497ff,
  * muted #a3a1b8. Layout is flexbox-only divs — satori supports no grid.
  */

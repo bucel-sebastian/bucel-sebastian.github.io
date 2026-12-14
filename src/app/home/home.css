@@ -19,8 +19,11 @@
                 --dur-fast --dur-base --dur-slow --dur-cinematic
      layout     --container --gutter
 
-   Dark counterparts live on `.home[data-theme="dark"]` (hue swapped) — wire the
-   nav theme toggle to that attribute when it becomes functional.
+   Dark counterparts live on `html[data-theme="dark"] .home` (hue swapped) —
+   the attribute sits on <html> (persists across SPA navigations; a per-page
+   `.home` host would remount without it). Descendant selector is required:
+   the base tokens are declared on `.home` itself, which would shadow any
+   dark tokens set on <html> alone.
    ========================================================================== */
 
 .home {
@@ -77,7 +80,7 @@
   --gutter: clamp(1.25rem, 4vw, 2.5rem);
 }
 
-.home[data-theme="dark"] {
+html[data-theme="dark"] .home {
   --background: #0e0d14;
   --surface: #171624;
   --surface-2: #1d1c2c;
@@ -108,7 +111,7 @@ body:has(.home) {
   background-color: #f4f3f8;
 }
 
-body:has(.home[data-theme="dark"]) {
+html[data-theme="dark"] body {
   background-color: #0e0d14;
 }
 
@@ -117,7 +120,7 @@ html:has(.home) {
   color-scheme: light;
 }
 
-html:has(.home[data-theme="dark"]) {
+html[data-theme="dark"] {
   color-scheme: dark;
 }
 

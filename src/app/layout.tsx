@@ -116,14 +116,15 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           <PageTransition>{children}</PageTransition>
         </main>
 
-        {/* No-flash theme resolve: placed AFTER the children so `.home` exists
-            when this runs. Static export bakes it into the HTML, so it executes
-            before first paint — stored choice → OS preference → light, then
-            paints `.home[data-theme]` with the right tokens. */}
+        {/* No-flash theme resolve: placed AFTER the children (parser-blocking
+            pre-paint in static HTML) — stored choice → OS preference → light,
+            then paints `html[data-theme]` with the right tokens. The attribute
+            lives on <html>, which persists across SPA navigations (a per-page
+            `.home` host would remount without it and lose the theme). */}
         <script
           dangerouslySetInnerHTML={{
             __html:
-              'try{var t=localStorage.getItem("hs-theme");if(t!=="light"&&t!=="dark"){t=window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}document.querySelector(".home")?.setAttribute("data-theme",t)}catch(e){}',
+              'try{var t=localStorage.getItem("hs-theme");if(t!=="light"&&t!=="dark"){t=window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}document.documentElement.setAttribute("data-theme",t)}catch(e){}',
           }}
         />
         <script

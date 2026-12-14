@@ -50,22 +50,21 @@ const VIOLET_THEME: ThemeInput = {
   dark: ["#1e1d2e", "#372e78", "#5143c7", "#7b6bfb", "#a497ff"],
 };
 
-/** `.home` subscriber — re-renders when the route root's `data-theme` flips. */
+/** `<html>` subscriber — re-renders when `html[data-theme]` flips. */
 function subscribeTheme(callback: () => void): () => void {
-  const root = document.querySelector(".home");
-  if (!root) return () => {};
+  const root = document.documentElement;
   const observer = new MutationObserver(callback);
   observer.observe(root, { attributes: true, attributeFilter: ["data-theme"] });
   return () => observer.disconnect();
 }
 
 function readTheme(): "light" | "dark" {
-  return document.querySelector(".home")?.getAttribute("data-theme") === "dark"
+  return document.documentElement.getAttribute("data-theme") === "dark"
     ? "dark"
     : "light";
 }
 
-/** Matches the calendar's colour scheme to `.home[data-theme]` (SSR-safe). */
+/** Matches the calendar's colour scheme to `html[data-theme]` (SSR-safe). */
 function useHomeColorScheme(): "light" | "dark" {
   return useSyncExternalStore(subscribeTheme, readTheme, () => "light" as const);
 }
